@@ -7,7 +7,9 @@ It is all Java. The network is built, trained and run with [jitNN](https://githu
 kernels in this repository, and it has no index: it looks at every doodle, in 1 ms. [TornadoVM](https://github.com/beehive-lab/TornadoVM)
 compiles all of it for the GPU while the program runs, and a [Micronaut](https://micronaut.io) server puts it on a page.
 
-![A cat, a bicycle and a star are drawn; the network names each of them after a few strokes while similar doodles appear](doodles.gif)
+![A cat, a bicycle and a star are drawn; the network names each of them after a few strokes while similar doodles appear](media/doodle-search.gif)
+
+[The same as a video](media/doodle-search.mp4)
 
 ## Run it
 
@@ -42,6 +44,36 @@ fetches JDK 25 if you do not have it.
 1. **Draw.** The network's five best names are on the left, the closest doodles in the middle. Those the network agrees with are green.
 2. **Press CPU.** The search moves to all CPU threads: the same Java method. The network stays on the GPU.
 3. **Show the code.** The search in Java, the CUDA C++ that TornadoVM made of it, and the network.
+
+## How it works
+
+```
+pen strokes ─> 28 x 28 dots ─┬─> network (jitNN) ──────> five names, each with a probability
+  WebSocket      Sketch      └─> search (two kernels) ─> the 24 closest of a million doodles
+```
+
+1. **The page sends the strokes** over a WebSocket, up to twelve times a second. The server centres and scales them and draws them
+   as 28 x 28 grey dots, the way Google drew the dataset. A drawing then looks to the network like the doodles it learned from.
+2. **The network names it.** [jitNN](https://github.com/beestream-ai/jitNN) is a deep learning library for Java, with layers,
+   automatic differentiation and optimisers, much like PyTorch. The whole network is this:
+
+   ```java
+   new Sequential(
+           convolution(1, 64, 1), convolution(64, 64, 2), new MaxPool2d(2), // 28 x 28 dots become 14 x 14
+           convolution(64, 128, 3), convolution(128, 128, 4), new MaxPool2d(2), // 7 x 7
+           convolution(128, 256, 5), convolution(256, 256, 6), new MaxPool2d(2), // 3 x 3
+           new Flatten(), new Dropout(0.2f, 9),
+           new Linear(256 * 3 * 3, 512, 7), new ReLU(),
+           new Linear(512, names, 8));
+   ```
+
+   jitNN does not run a layer when it is called. It records the operations, and when the result is read it compiles them all into
+   one TornadoVM task graph. Later drawings replay that graph: 0.2 ms each on a busy RTX 4090. Training works the same way, with the
+   forward pass, the backward pass and the AdamW step in one graph.
+3. **The search finds lookalikes.** A doodle is a list of 784 numbers. One GPU thread per doodle computes how well its list
+   correlates with the drawing's, after a slight blur so that lines need not match to the dot. A second kernel keeps the best of
+   every 64, and Java sorts those.
+4. **TornadoVM compiles both** from Java bytecode to CUDA C++ while the program runs, jitNN's kernels and the two in this repository.
 
 ## How fast
 
