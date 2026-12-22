@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>demo</groupId>
+    <artifactId>doodle-search</artifactId>
+    <version>1.0.0</version>
+    <name>Doodle Search: compare a drawing with a million doodles while it is drawn</name>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <micronaut.version>5.2.11</micronaut.version>
+        <tornadovm.version>8.3.1-jdk22plus</tornadovm.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.micronaut.platform</groupId>
+                <artifactId>micronaut-platform</artifactId>
+                <version>${micronaut.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency><groupId>io.micronaut</groupId><artifactId>micronaut-http-server-netty</artifactId></dependency>
+        <dependency><groupId>io.micronaut</groupId><artifactId>micronaut-websocket</artifactId></dependency>
+        <dependency><groupId>io.micronaut.serde</groupId><artifactId>micronaut-serde-jackson</artifactId></dependency>
+        <dependency><groupId>org.yaml</groupId><artifactId>snakeyaml</artifactId></dependency>
+        <dependency><groupId>ch.qos.logback</groupId><artifactId>logback-classic</artifactId></dependency>
+        <!-- annotation processors: Micronaut wires the application while it compiles -->
+        <dependency><groupId>io.micronaut</groupId><artifactId>micronaut-inject-java</artifactId><scope>provided</scope></dependency>
+        <dependency><groupId>io.micronaut.serde</groupId><artifactId>micronaut-serde-processor</artifactId><scope>provided</scope></dependency>
+        <!-- TornadoVM: plain dependencies, no SDK -->
+        <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-api</artifactId><version>${tornadovm.version}</version></dependency>
+        <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-runtime</artifactId><version>${tornadovm.version}</version></dependency>
+        <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-drivers-cuda</artifactId><version>${tornadovm.version}</version></dependency>
+        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <!-- the page shows the kernels' source -->
+            <resource>
+                <directory>src/main/java/demo/doodles</directory>
+                <targetPath>kernel</targetPath>
+                <includes><include>Match.java</include></includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <parameters>true</parameters>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,10 @@
+{
+  "catalogs": {},
+  "aliases": {
+    "doodles": {
+      "script-ref": "DoodleSearch.java",
+      "description": "Draw, and the GPU compares it with a million doodles while you draw. Micronaut, TornadoVM"
+    }
+  },
+  "templates": {}
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doodle Search</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Doodle Search</h1>
+  <p>Draw something. Java on the GPU compares it with all <b id="size"></b> doodles while you draw.</p>
+</header>
+<div id="server" class="server" aria-live="polite"><b id="server-name">Micronaut</b><span id="server-facts">connecting</span><span id="server-last"></span></div>
+<main>
+  <section class="mine">
+    <canvas id="pad" width="600" height="600" aria-label="Draw here"></canvas>
+    <div class="buttons"><button id="undo">Undo</button><button id="clear">Clear</button></div>
+    <p class="guess" id="guess" aria-live="polite">Draw a cat, a bicycle, a house</p>
+    <ol id="votes"></ol>
+  </section>
+  <section class="found">
+    <div id="lookalikes" class="grid"></div>
+    <div class="kernel" id="kernel" hidden>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="java" aria-selected="true">Java</button><button role="tab" data-tab="cuda" aria-selected="false">CUDA C++, by TornadoVM</button></div>
+      <pre id="code" tabindex="0"></pre>
+    </div>
+  </section>
+  <aside>
+    <div class="switch" role="group" aria-label="Where the search runs">
+      <button data-gpu="true" aria-pressed="true">GPU</button><button data-gpu="false" aria-pressed="false">CPU</button>
+    </div>
+    <div class="speed"><b id="rate">0</b><span>searches a second</span></div>
+    <dl>
+      <div><dt>GPU, one search</dt><dd id="gpu">–</dd></div>
+      <div><dt id="cpu-name">CPU, one search</dt><dd id="cpu">–</dd></div>
+      <div class="ratio"><dt>GPU against CPU</dt><dd id="ratio">–</dd></div>
+    </dl>
+    <div class="buttons"><button id="show" aria-pressed="false">Show the kernel</button></div>
+  </aside>
+</main>
+<footer>Doodles from the <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! dataset</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
