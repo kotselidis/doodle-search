@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -36,6 +37,8 @@ class Library {
     private static final Logger LOG = LoggerFactory.getLogger("Library");
     private static final String SOURCE = "https://storage.googleapis.com/quickdraw_dataset/full/numpy_bitmap/";
     private static final int HEADER = 80; // bytes before the first doodle
+    private static final int DOWNLOADS = 12; // at a time
+    private static final long UNSEEN_FROM = 10_100; // the network was trained on earlier ones
 
     private final List<String> categories;
     private final int each;
@@ -68,8 +71,12 @@ class Library {
         return (double) ready.get() / categories.size();
     }
 
+    String name(int category) {
+        return categories.get(category);
+    }
+
     String category(int doodle) {
-        return categories.get(doodle / each);
+        return name(doodle / each);
     }
 
     /** The doodle as it was published: 784 grey values. */
@@ -82,6 +89,26 @@ class Library {
         return files[category].asSlice(0, (long) each * Match.DOTS).toArray(ValueLayout.JAVA_BYTE);
     }
 
+    /** Doodles from further on in the files, which are in no library: category after category. */
+    byte[][] unseen(int each) throws Exception {
+        long start = HEADER + UNSEEN_FROM * Match.DOTS;
+        var doodles = new byte[categories.size() * each][];
+        try (var pool = Executors.newFixedThreadPool(DOWNLOADS); var client = HttpClient.newHttpClient()) {
+            var fetches = categories.stream().map(name -> (Callable<byte[]>) () -> {
+                var request = HttpRequest.newBuilder(uri(name)).header("Range", "bytes=" + start + "-" + (start + (long) each * Match.DOTS - 1)).build();
+                return client.send(request, HttpResponse.BodyHandlers.ofByteArray()).body();
+            }).toList();
+            int doodle = 0;
+            for (var fetch : pool.invokeAll(fetches)) {
+                byte[] dots = fetch.get();
+                for (int i = 0; i < each; i++) {
+                    doodles[doodle++] = Arrays.copyOfRange(dots, i * Match.DOTS, (i + 1) * Match.DOTS);
+                }
+            }
+        }
+        return doodles;
+    }
+
     /** Fetches what is missing and maps the files. */
     void open() throws Exception {
         Files.createDirectories(folder);
@@ -90,7 +117,7 @@ class Library {
         if (missing > 0) {
             LOG.info("downloading {} MB of doodles to {}, once", missing * bytes / 1_000_000, folder);
         }
-        try (var pool = Executors.newFixedThreadPool(12); var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build()) {
+        try (var pool = Executors.newFixedThreadPool(DOWNLOADS); var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build()) {
             var fetches = categories.stream().map(name -> (Callable<Void>) () -> {
                 if (!complete(name, bytes)) {
                     fetch(client, name, bytes);
@@ -122,9 +149,13 @@ class Library {
         }
     }
 
+    private static URI uri(String name) {
+        return URI.create(SOURCE + URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20") + ".npy");
+    }
+
     /** Continues where an earlier download stopped. */
     private void fetch(HttpClient client, String name, long bytes) throws IOException, InterruptedException {
-        var uri = URI.create(SOURCE + URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20") + ".npy");
+        var uri = uri(name);
         for (int attempt = 1;; attempt++) {
             long have = Files.exists(file(name)) ? Files.size(file(name)) : 0;
             var request = HttpRequest.newBuilder(uri).header("Range", "bytes=" + (HEADER + have) + "-" + (HEADER + bytes - 1)).timeout(Duration.ofMinutes(5)).build();

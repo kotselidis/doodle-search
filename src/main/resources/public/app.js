@@ -3,16 +3,17 @@ import {card, pad} from './pad.js';
 const $ = id => document.getElementById(id);
 const control = change => fetch('/api/controls', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(change)});
 const hint = $('guess').textContent;
-const drawing = pad($('pad'), ({guesses, lookalikes}) => {
+const drawing = pad($('pad'), ({guesses, closest, lookalikes}) => {
   $('guess').textContent = guesses[0].name;
   $('votes').replaceChildren(...guesses.map(({name, share}) => {
     const li = document.createElement('li'); li.style.setProperty('--share', share);
-    li.append(Object.assign(document.createElement('span'), {textContent: name}), Object.assign(document.createElement('b'), {textContent: `${Math.round(100 * share)}%`}));
+    li.append(Object.assign(document.createElement('span'), {textContent: name}), Object.assign(document.createElement('b'), {textContent: share < .01 ? '<1%' : `${Math.round(100 * share)}%`}));
     return li;
   }));
+  $('closest').textContent = closest === guesses[0].name ? '' : `The closest doodles say ${closest}`;
   $('lookalikes').replaceChildren(...lookalikes.map(l => card(l.dots, l.name, l.name === guesses[0].name ? [166, 227, 106] : undefined)));
 });
-const clear = () => { drawing.clear(); $('lookalikes').replaceChildren(); $('votes').replaceChildren(); $('guess').textContent = hint; };
+const clear = () => { drawing.clear(); $('lookalikes').replaceChildren(); $('votes').replaceChildren(); $('closest').textContent = ''; $('guess').textContent = hint; };
 $('clear').onclick = clear;
 $('undo').onclick = () => { if (!drawing.undo()) clear(); };
 
@@ -24,6 +25,7 @@ function tell(status) {
   $('rate').textContent = Math.round(status.perSecond);
   $('gpu').textContent = millis(status.gpuMillis);
   $('cpu').textContent = millis(status.cpuMillis);
+  $('network').textContent = millis(status.networkMillis);
   $('cpu-name').textContent = `CPU, ${status.cores} threads`;
   $('ratio').textContent = status.gpuMillis && status.cpuMillis ? `${Math.round(status.cpuMillis / status.gpuMillis)} ×` : 'press CPU';
   document.querySelectorAll('[data-gpu]').forEach(b => { b.ariaPressed = String(b.dataset.gpu === String(status.onGpu)); });
@@ -64,5 +66,5 @@ $('show').onclick = async () => {
   if (open) { kernel = await (await fetch('/api/kernel')).json(); select('java'); }
   $('kernel').hidden = !open;
   $('show').ariaPressed = String(open);
-  $('show').textContent = open ? 'Hide the kernel' : 'Show the kernel';
+  $('show').textContent = open ? 'Hide the code' : 'Show the code';
 };

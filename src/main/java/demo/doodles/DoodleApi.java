@@ -62,13 +62,18 @@ class DoodleApi {
         }
     }
 
-    /** The kernels, as written and as TornadoVM compiled them. */
+    /** The kernels, as written and as TornadoVM compiled them, and the network. */
     @Get("/kernel")
     Map<String, String> kernel() throws IOException {
-        try (var in = DoodleApi.class.getResourceAsStream("/kernel/Match.java")) {
+        return Map.of("java", source("Match", "kernels"), "cuda", desk.cuda(), "network", source("Network", "network"));
+    }
+
+    /** The part of a source file between two marks. */
+    private static String source(String file, String part) throws IOException {
+        try (var in = DoodleApi.class.getResourceAsStream("/kernel/" + file + ".java")) {
             String source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            source = source.substring(source.indexOf('\n', source.indexOf("// tag::kernels")) + 1, source.indexOf("// end::kernels"));
-            return Map.of("java", source.stripTrailing().stripIndent(), "cuda", desk.cuda());
+            source = source.substring(source.indexOf('\n', source.indexOf("// tag::" + part)) + 1, source.indexOf("// end::" + part));
+            return source.stripTrailing().stripIndent();
         }
     }
 }

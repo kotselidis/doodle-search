@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Doodle Search</h1>
-  <p>Draw something. Java on the GPU compares it with all <b id="size"></b> doodles while you draw.</p>
+  <p>Draw something. Java on the GPU names it, and compares it with <b id="size"></b> doodles, while you draw.</p>
 </header>
 <div id="server" class="server" aria-live="polite"><b id="server-name">Micronaut</b><span id="server-facts">connecting</span><span id="server-last"></span></div>
 <main>
@@ -18,11 +18,12 @@
     <div class="buttons"><button id="undo">Undo</button><button id="clear">Clear</button></div>
     <p class="guess" id="guess" aria-live="polite">Draw a cat, a bicycle, a house</p>
     <ol id="votes"></ol>
+    <p class="closest" id="closest"></p>
   </section>
   <section class="found">
     <div id="lookalikes" class="grid"></div>
     <div class="kernel" id="kernel" hidden>
-      <div class="tabs" role="tablist"><button role="tab" data-tab="java" aria-selected="true">Java</button><button role="tab" data-tab="cuda" aria-selected="false">CUDA C++, by TornadoVM</button></div>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="java" aria-selected="true">Search</button><button role="tab" data-tab="cuda" aria-selected="false">as CUDA C++</button><button role="tab" data-tab="network" aria-selected="false">Network</button></div>
       <pre id="code" tabindex="0"></pre>
     </div>
   </section>
@@ -35,8 +36,9 @@
       <div><dt>GPU, one search</dt><dd id="gpu">–</dd></div>
       <div><dt id="cpu-name">CPU, one search</dt><dd id="cpu">–</dd></div>
       <div class="ratio"><dt>GPU against CPU</dt><dd id="ratio">–</dd></div>
+      <div><dt>Network, on the GPU</dt><dd id="network">–</dd></div>
     </dl>
-    <div class="buttons"><button id="show" aria-pressed="false">Show the kernel</button></div>
+    <div class="buttons"><button id="show" aria-pressed="false">Show the code</button></div>
   </aside>
 </main>
 <footer>Doodles from the <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! dataset</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>

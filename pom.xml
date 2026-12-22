@@ -4,7 +4,7 @@
     <groupId>demo</groupId>
     <artifactId>doodle-search</artifactId>
     <version>1.0.0</version>
-    <name>Doodle Search: compare a drawing with a million doodles while it is drawn</name>
+    <name>Doodle Search: name a drawing and find lookalikes among a million doodles while it is drawn</name>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
@@ -34,21 +34,26 @@
         <!-- annotation processors: Micronaut wires the application while it compiles -->
         <dependency><groupId>io.micronaut</groupId><artifactId>micronaut-inject-java</artifactId><scope>provided</scope></dependency>
         <dependency><groupId>io.micronaut.serde</groupId><artifactId>micronaut-serde-processor</artifactId><scope>provided</scope></dependency>
+        <!-- jitNN: the network -->
+        <dependency><groupId>ai.beestream</groupId><artifactId>jitnn-nn</artifactId><version>0.3.0</version></dependency>
         <!-- TornadoVM: plain dependencies, no SDK -->
         <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-api</artifactId><version>${tornadovm.version}</version></dependency>
         <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-runtime</artifactId><version>${tornadovm.version}</version></dependency>
         <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-drivers-cuda</artifactId><version>${tornadovm.version}</version></dependency>
+        <!-- jitNN refers to these classes; it uses the libraries themselves only with -Djitnn.native -->
+        <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-cublas</artifactId><version>${tornadovm.version}</version></dependency>
+        <dependency><groupId>io.github.beehive-lab</groupId><artifactId>tornado-cudnn</artifactId><version>${tornadovm.version}</version></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     </dependencies>
 
     <build>
         <resources>
             <resource><directory>src/main/resources</directory></resource>
-            <!-- the page shows the kernels' source -->
+            <!-- the page shows the source of the kernels and of the network -->
             <resource>
                 <directory>src/main/java/demo/doodles</directory>
                 <targetPath>kernel</targetPath>
-                <includes><include>Match.java</include></includes>
+                <includes><include>Match.java</include><include>Network.java</include></includes>
             </resource>
         </resources>
         <plugins>

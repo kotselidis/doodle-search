@@ -20,6 +20,7 @@ main { display: grid; grid-template-columns: 330px minmax(0, 1fr) 280px; gap: 18
 #pad { display: block; width: 100%; aspect-ratio: 1; background: #05070a; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: crosshair; }
 .mine .buttons { margin: 8px 0; } .guess { margin: 8px 0; font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--good); }
 #votes { list-style: none; margin: 0; padding: 0; } #votes li { display: flex; justify-content: space-between; padding: 3px 8px; margin-bottom: 3px; border-radius: 4px; background: linear-gradient(90deg, #2d4636 calc(var(--share) * 100%), transparent 0); font-variant-numeric: tabular-nums; }
+.closest { margin: 8px; font-size: 14px; color: var(--dim); }
 .found { position: relative; min-height: 640px; } .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .grid figure { margin: 0; padding: 8px 8px 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; text-align: center; min-width: 0; }
 figure canvas { display: block; width: 100%; height: auto; } .grid figcaption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--dim); }
