@@ -1,4 +1,4 @@
-# Doodle Search
+# Doodle Search - with TornadoVM and jitNN
 
 Draw something. While the pen moves, a neural network names it, and the GPU compares it with a million doodles that people drew
 for Google's Quick, Draw! game to show the closest ones. Both start over with every stroke.
